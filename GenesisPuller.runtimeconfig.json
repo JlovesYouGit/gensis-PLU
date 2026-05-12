@@ -1,0 +1,16 @@
+{
+  "runtimeOptions": {
+    "configProperties": {
+      "System.Net.Http.SocketsHttpHandler.Http2Support": true,
+      "System.Net.Http.UseSocketsHttpHandler": true,
+      "System.Net.DisableIPv6": false,
+      "System.Net.DnsEnableDoh": false,
+      "System.Net.Http.EnableActivityPropagation": false
+    },
+    "framework": {
+      "name": "Microsoft.NETCore.App",
+      "version": "6.0"
+    },
+    "rollForwardOnNoCandidateFx": 2
+  }
+}

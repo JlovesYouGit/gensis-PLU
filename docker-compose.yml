@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  genesis-puller:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: genesis-puller-netbox
+    hostname: genesis-netbox
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+      - "3000:3000"
+    volumes:
+      - ./output:/app/output
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environment:
+      - DOTNET_ENVIRONMENT=Production
+      - NETWORK_MODE=VirtualBox
+      - GPU_ACCELERATION=true
+      - VULKAN_SUPPORT=true
+      - OPENCL_SUPPORT=true
+      - BITCOIN_NETWORK_INTERNAL=true
+      - CI_PIPELINE_OBJECT_TOKEN=true
+    restart: unless-stopped
+
+  redis-cache:
+    image: redis:7-alpine
+    container_name: genesis-redis
+    hostname: genesis-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+
+  npm-network:
+    image: node:18-alpine
+    container_name: npm-network-box
+    hostname: npm-netbox
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./npm:/app/npm
+    working_dir: /app/npm
+    command: sh -c "npm install && npm run dev"
+    environment:
+      - NODE_ENV=production
+      - NETWORK_TARGET=genesis-puller
+    depends_on:
+      - genesis-puller
+
+networks:
+  genesis-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  redis_data:
